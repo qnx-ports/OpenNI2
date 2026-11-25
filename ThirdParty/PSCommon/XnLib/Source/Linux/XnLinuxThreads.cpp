@@ -120,7 +120,7 @@ XN_C_API XnStatus xnOSWaitForThreadExit(XN_THREAD_HANDLE ThreadHandle, XnUInt32 
 		// join via the OS
 		void* pReturnValue;
 #ifndef XN_PLATFORM_HAS_NO_TIMED_OPS
-		rc = pthread_timedjoin_np(*ThreadHandle, &pReturnValue, &time);
+		rc = pthread_timedjoin(*ThreadHandle, &pReturnValue, &time);
 #else
 		rc = pthread_join(*ThreadHandle, &pReturnValue);
 #endif
@@ -154,7 +154,7 @@ XN_C_API XnStatus xnOSSetThreadPriority(XN_THREAD_HANDLE ThreadHandle, XnThreadP
 		memset(&param, 0, sizeof(param));
 	
 #ifndef XN_PLATFORM_HAS_NO_SCHED_PARAM
-		param.__sched_priority = 5;
+		param.sched_priority = 5;
 #endif
 		nPolicy = SCHED_RR;
 		

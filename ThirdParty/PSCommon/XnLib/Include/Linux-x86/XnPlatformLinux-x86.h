@@ -191,5 +191,10 @@ typedef size_t				XnSizeT;
 /** Declares a global shared library export function. */ 
 #define XN_API_EXPORT_INIT()
 
+#ifdef __QNX__
+#define XN_PLATFORM_LINUX_NO_GLIBC
+#define XN_PLATFORM_LINUX_NO_SYSV
+#endif
+
 #endif //_XN_PLATFORM_LINUX_X86_H_
 

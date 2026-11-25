@@ -23,7 +23,7 @@
 //---------------------------------------------------------------------------
 #include <XnOS.h>
 #include <errno.h>
-#if (XN_PLATFORM == XN_PLATFORM_MACOSX || XN_PLATFORM == XN_PLATFORM_ANDROID_ARM)
+#if (XN_PLATFORM == XN_PLATFORM_MACOSX || XN_PLATFORM == XN_PLATFORM_ANDROID_ARM || defined(__QNX__))
 	#include <sys/wait.h>
 #else
 	#include <wait.h>

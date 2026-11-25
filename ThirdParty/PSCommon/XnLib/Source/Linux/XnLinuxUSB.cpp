@@ -22,6 +22,7 @@
 // Includes
 //---------------------------------------------------------------------------
 #include <XnUSB.h>
+#include <sys/time.h>
 
 #if (XN_PLATFORM == XN_PLATFORM_ANDROID_ARM)
 #include <libusb.h>
@@ -36,7 +37,7 @@
 #include <XnOSCpp.h>
 #include <XnList.h>
 
-#if (XN_PLATFORM == XN_PLATFORM_LINUX_X86 || XN_PLATFORM == XN_PLATFORM_LINUX_ARM)
+#if (XN_PLATFORM == XN_PLATFORM_LINUX_X86 || XN_PLATFORM == XN_PLATFORM_LINUX_ARM) && !defined(__QNX__)
 #include <libudev.h>
 #define XN_USE_UDEV
 #endif
