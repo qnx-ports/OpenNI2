@@ -76,6 +76,10 @@ ifneq "$(ALLOW_WARNINGS)" "1"
 	CFLAGS += -Werror
 endif
 
+ifeq ("$(OSTYPE)","QNX")
+	USED_LIBS_OPTION += -lsocket
+endif
+
 LDFLAGS += $(LIB_DIRS_OPTION) $(USED_LIBS_OPTION)
 
 # some lib / exe specifics
