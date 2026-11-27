@@ -30,14 +30,28 @@
 class OzStream : public oni::driver::StreamBase
 {
 public:
+	OzStream() : m_running(false), m_threadHandle(NULL) {}
+
 	~OzStream()
 	{
-		stop();
+		join();
 	}
 
 	OniStatus start()
 	{
-		xnOSCreateThread(threadFunc, this, &m_threadHandle);
+		if (m_threadHandle != NULL)
+		{
+			return ONI_STATUS_OK; // already running
+		}
+
+		// set before the thread exists, so a stop() right after start() is not lost
+		m_running = true;
+		if (xnOSCreateThread(threadFunc, this, &m_threadHandle) != XN_STATUS_OK)
+		{
+			m_running = false;
+			m_threadHandle = NULL;
+			return ONI_STATUS_ERROR;
+		}
 
 		return ONI_STATUS_OK;
 	}
@@ -82,11 +96,24 @@ public:
 
 	virtual void Mainloop() = 0;
 protected:
+	// Stop the worker and wait for it to exit. Must be called from the destructor of the
+	// most derived stream (before its members and vtable go away), and again from
+	// ~OzStream() for streams that never started a thread.
+	void join()
+	{
+		m_running = false;
+		if (m_threadHandle != NULL)
+		{
+			xnOSWaitForThreadExit(m_threadHandle, XN_WAIT_INFINITE);
+			xnOSCloseThread(&m_threadHandle);
+			m_threadHandle = NULL;
+		}
+	}
+
 	// Thread
 	static XN_THREAD_PROC threadFunc(XN_THREAD_PARAM pThreadParam)
 	{
 		OzStream* pStream = (OzStream*)pThreadParam;
-		pStream->m_running = true;
 		pStream->Mainloop();
 
 		XN_THREAD_PROC_RETURN(XN_STATUS_OK);
@@ -103,6 +130,8 @@ protected:
 class OzDepthStream : public OzStream
 {
 public:
+	~OzDepthStream() { join(); }
+
 	OniStatus SetVideoMode(OniVideoMode*) {return ONI_STATUS_NOT_IMPLEMENTED;}
 	OniStatus GetVideoMode(OniVideoMode* pVideoMode)
 	{
@@ -180,6 +209,8 @@ private:
 class OzImageStream : public OzStream
 {
 public:
+	~OzImageStream() { join(); }
+
 	OniStatus SetVideoMode(OniVideoMode*) {return ONI_STATUS_NOT_IMPLEMENTED;}
 	OniStatus GetVideoMode(OniVideoMode* pVideoMode)
 	{
